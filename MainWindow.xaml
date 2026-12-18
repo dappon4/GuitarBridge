@@ -11,9 +11,9 @@
    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <TextBlock Text="Guitar Bridge" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center" MouseLeftButtonDown="Title_Drag" ToolTip="Drag to move"/>
    <Button x:Name="RefreshButton" Grid.Column="1" Content="Refresh" Click="Refresh_Click" Style="{StaticResource MaterialDesignFlatButton}" ToolTip="Refresh audio devices" VerticalAlignment="Center" Margin="0,0,8,0"/>
-   <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}" AutomationProperties.Name="Setup and latency tips" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="120000">
+   <Button Grid.Column="2" Style="{StaticResource MaterialDesignIconButton}" AutomationProperties.Name="Setup and latency tips" ToolTipService.InitialShowDelay="200">
     <md:PackIcon Kind="InformationOutline" Width="24" Height="24"/>
-    <Button.ToolTip><ToolTip MaxWidth="430" Padding="16"><TextBlock TextWrapping="Wrap" Text="Enable the required inputs in your ASIO control panel. Scan channels and select the input you want to monitor. Keep the selected output device available to Windows.&#10;&#10;Try 128 samples in the ASIO panel and a 10 ms output target first. Lower to 64 samples / 5 ms if stable. If audio crackles, increase the buffers. Actual latency depends on the drivers; the displayed queue time is not an end-to-end measurement.&#10;&#10;Closing this window keeps audio running. Use the tray menu to stop or quit. Windows controls whether the icon appears inside the overflow arrow. A saved route can start automatically on later launches."/></ToolTip></Button.ToolTip>
+    <Button.ToolTip><ToolTip MaxWidth="290"><TextBlock TextWrapping="Wrap" Text="Scan inputs first. Try 128 ASIO samples and 10 ms. Increase buffers if audio crackles."/></ToolTip></Button.ToolTip>
    </Button>
    <Button x:Name="UpdateButton" Grid.Column="3" Style="{StaticResource MaterialDesignIconButton}" Click="Updates_Click" AutomationProperties.Name="App updates" ToolTip="App updates">
     <Grid><md:PackIcon Kind="Download" Width="22" Height="22"/><Ellipse x:Name="UpdateBadge" Visibility="Collapsed" Fill="#B4D8CD" Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Top"/></Grid>
@@ -25,9 +25,9 @@
       <TextBlock x:Name="UpdateVersionText" Foreground="#CAC4D0" FontSize="12" Margin="0,6,0,10"/>
       <TextBlock x:Name="UpdateStatusText" Text="Check for a newer version on GitHub Releases." TextWrapping="Wrap"/>
       <ProgressBar x:Name="UpdateProgress" Visibility="Collapsed" Minimum="0" Maximum="100" Height="4" Margin="0,12,0,0"/>
-      <CheckBox x:Name="AutomaticUpdates" Content="Check for updates automatically" IsChecked="True" Click="AutomaticUpdates_Click" Margin="0,14,0,8" ToolTip="Check on launch and every six hours. Downloads only start when you click Update and restart."/>
+      <CheckBox x:Name="AutomaticUpdates" Content="Check for updates automatically" IsChecked="True" Click="AutomaticUpdates_Click" Margin="0,14,0,8" ToolTip="Check on launch and every 6 hours."/>
       <Button x:Name="CheckUpdateButton" Content="Check for updates" Click="CheckUpdate_Click" Style="{StaticResource MaterialDesignFlatButton}"/>
-      <Button x:Name="InstallUpdateButton" Content="Update and restart" Visibility="Collapsed" Click="InstallUpdate_Click" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,8,0,0" ToolTip="Stop routing before updating. Windows may request administrator permission for an MSI installation."/>
+      <Button x:Name="InstallUpdateButton" Content="Update and restart" Visibility="Collapsed" Click="InstallUpdate_Click" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,8,0,0" ToolTip="Install and restart."/>
      </StackPanel>
     </Border>
    </Popup>
@@ -41,9 +41,9 @@
      <TextBlock x:Name="StatusLabel" Text="Routing off" FontSize="18" FontWeight="SemiBold"/>
      <TextBlock x:Name="StatusDetail" Text="Select an audio input and output device." TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Foreground="#CAC4D0" FontSize="12" Margin="0,4,16,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
     </StackPanel>
-    <Button x:Name="WarningButton" Grid.Column="1" Visibility="Collapsed" Click="Warning_Click" Margin="0,0,12,0" Style="{StaticResource MaterialDesignIconButton}" Foreground="#FFD8A8" AutomationProperties.Name="Show full attention message" ToolTipService.InitialShowDelay="150" ToolTipService.ShowDuration="120000">
+    <Button x:Name="WarningButton" Grid.Column="1" Visibility="Collapsed" Click="Warning_Click" Margin="0,0,12,0" Style="{StaticResource MaterialDesignIconButton}" Foreground="#FFD8A8" AutomationProperties.Name="Show full attention message" ToolTipService.InitialShowDelay="150">
      <md:PackIcon Kind="AlertOutline" Width="24" Height="24"/>
-     <Button.ToolTip><ToolTip Padding="16" MaxWidth="430"><TextBlock x:Name="WarningTipText" Width="390" TextWrapping="Wrap"/></ToolTip></Button.ToolTip>
+     <Button.ToolTip><ToolTip>Click for details.</ToolTip></Button.ToolTip>
     </Button>
     <Popup x:Name="WarningPopup" PlacementTarget="{Binding ElementName=WarningButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
      <Border Background="#30283F" BorderBrush="#776A88" BorderThickness="1" CornerRadius="16" Padding="18" Margin="6">
@@ -52,7 +52,7 @@
       </StackPanel>
      </Border>
     </Popup>
-    <ToggleButton x:Name="RouteButton" Grid.Column="2" Click="Route_Click" Style="{StaticResource MaterialDesignSwitchToggleButton}" AutomationProperties.Name="Audio routing on or off" VerticalAlignment="Center"/>
+    <ToggleButton x:Name="RouteButton" Grid.Column="2" Click="Route_Click" Style="{StaticResource MaterialDesignSwitchToggleButton}" AutomationProperties.Name="Audio routing on or off" VerticalAlignment="Center" ToolTip="Start or stop routing."/>
    </Grid>
   </Border>
   <Grid x:Name="RouteSettings" Grid.Row="2" Margin="0,0,0,12">
@@ -61,7 +61,7 @@
     <TextBlock Text="INPUT" Foreground="#D0BCFF" FontWeight="SemiBold" Margin="0,0,0,12"/>
     <ComboBox x:Name="Drivers" md:HintAssist.Hint="ASIO driver" Style="{StaticResource MaterialDesignOutlinedComboBox}" SelectionChanged="Driver_Changed"/>
     <ComboBox x:Name="Channels" Margin="0,12,0,0" md:HintAssist.Hint="First input channel" Style="{StaticResource MaterialDesignOutlinedComboBox}" DisplayMemberPath="Name" SelectedValuePath="Index"/>
-    <CheckBox x:Name="Stereo" Content="Stereo pair" IsChecked="True" Margin="0,10,0,4" ToolTip="Off: copy one mono input to both output channels. On: use this channel and the next."/>
+    <CheckBox x:Name="Stereo" Content="Stereo pair" IsChecked="True" Margin="0,10,0,4" ToolTip="Use two adjacent inputs."/>
     <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Button Content="ASIO panel" Style="{StaticResource MaterialDesignFlatButton}" Click="Panel_Click" Padding="8,0"/>
      <Button Grid.Column="1" Content="Scan channels" Style="{StaticResource MaterialDesignFlatButton}" Click="Scan_Click" Padding="8,0"/>
@@ -74,14 +74,14 @@
      <ComboBox x:Name="Rates" md:HintAssist.Hint="Rate (Hz)" Style="{StaticResource MaterialDesignOutlinedComboBox}"/>
      <ComboBox x:Name="Buffers" Grid.Column="2" md:HintAssist.Hint="Buffer (ms)" Style="{StaticResource MaterialDesignOutlinedComboBox}"/>
     </Grid>
-    <CheckBox x:Name="Exclusive" Content="Exclusive output" IsChecked="False" Margin="0,10,0,4" ToolTip="Leave off to hear guitar alongside YouTube and other apps. On: reserves the speakers for guitar routing only."/>
-    <CheckBox x:Name="SwitchWindowsOutput" Content="Switch Windows output while routing" FontSize="12" IsChecked="True" Margin="0,8,0,0" ToolTip="Temporarily make this device the Windows playback default after routing starts. Restore the previous output on stop or Quit. Apps with their own output selection are unchanged."/>
+    <CheckBox x:Name="Exclusive" Content="Exclusive output" IsChecked="False" Margin="0,10,0,4" Checked="Exclusive_Checked" ToolTip="Reserve output for guitar only."/>
+    <CheckBox x:Name="SwitchWindowsOutput" Content="Switch Windows output while routing" FontSize="12" IsChecked="True" Margin="0,8,0,0" Checked="SwitchWindowsOutput_Checked" ToolTip="Use shared output for PC audio."/>
    </StackPanel></Border>
   </Grid>
   <StackPanel Grid.Row="3">
    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="44"/></Grid.ColumnDefinitions>
     <TextBlock Text="Output level" VerticalAlignment="Center"/>
-    <Slider x:Name="Volume" Grid.Column="1" Minimum="0" Maximum="500" Value="50" Margin="18,0" ValueChanged="Volume_Changed" ToolTip="Up to 100%: normal level. Above 100%: boost quiet signals, up to 500% (about +14 dB). A peak limiter reduces gain when needed to avoid digital clipping."/>
+    <Slider x:Name="Volume" Grid.Column="1" Minimum="0" Maximum="500" Value="50" Margin="18,0" ValueChanged="Volume_Changed" ToolTip="Guitar gain, up to 500%."/>
     <TextBlock x:Name="VolumeLabel" Grid.Column="2" Text="50%" VerticalAlignment="Center" HorizontalAlignment="Right"/>
    </Grid>
    <ProgressBar x:Name="Meter" Minimum="0" Maximum="1" Height="3" Foreground="#D0BCFF" Margin="0,10,0,5"/>

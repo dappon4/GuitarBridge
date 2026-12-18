@@ -104,10 +104,16 @@ public partial class App : System.Windows.Application
                         window.UpdateLayout();
                         if (window.WindowStyle != WindowStyle.None || window.RouteButton.Content != null)
                             throw new Exception("Custom chrome or text-free routing switch check failed.");
-                        const string attention = "Verification message: enable the required inputs in your ASIO driver's control panel, then scan channels and select an input.\n\nThis complete message must remain readable in both the hover tooltip and the click-to-open details panel, without being truncated in the status strip.";
+                        const string attention = "Verification message: enable the required inputs in your ASIO driver's control panel, then scan channels and select an input.\n\nThe complete message must remain readable in the details panel.";
                         window.ShowError(attention);
-                        if (window.WarningButton.Visibility != Visibility.Visible || window.WarningTipText.Text != attention || window.WarningPopupText.Text != attention)
-                            throw new Exception("Full attention message was not exposed by both warning views.");
+                        if (window.WarningButton.Visibility != Visibility.Visible || window.WarningPopupText.Text != attention)
+                            throw new Exception("Full attention message was not exposed by the warning details panel.");
+                        if (window.WarningButton.ToolTip is not System.Windows.Controls.ToolTip warningTip || !Equals(warningTip.Content, "Click for details."))
+                            throw new Exception("The warning tooltip was not shortened.");
+                        window.Exclusive.IsChecked = true;
+                        if (window.SwitchWindowsOutput.IsChecked == true) throw new Exception("Exclusive output can reserve the Windows playback device.");
+                        window.SwitchWindowsOutput.IsChecked = true;
+                        if (window.Exclusive.IsChecked == true) throw new Exception("Windows output switching did not select shared playback.");
                         window.Warning_Click(window.WarningButton, new RoutedEventArgs());
                         if (!window.WarningPopup.IsOpen) throw new Exception("Warning click did not open details.");
                         window.Warning_Click(window.WarningButton, new RoutedEventArgs());
@@ -127,7 +133,7 @@ public partial class App : System.Windows.Application
                         // Exercise the close-to-tray contract without saving test settings.
                         window.CloseButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
                         if (window.IsVisible || window.ShowInTaskbar) throw new Exception("Tray window visibility contract failed.");
-                        File.WriteAllText(e.Args[1] + ".txt", "PASS: no native title bar; text-free routing switch; full warning tooltip and click popup; custom close button hides to tray.\nPASS: Material 3 window loaded, rendered, and hidden; ShowInTaskbar=false.\nDrivers: " + window.Drivers.Items.Count + "\nOutputs: " + window.Outputs.Items.Count + "\nSelected output: " + window.Outputs.SelectedItem);
+                        File.WriteAllText(e.Args[1] + ".txt", "PASS: no native title bar; text-free routing switch; short warning tooltip and full details popup; mutually exclusive output options; custom close button hides to tray.\nPASS: Material 3 window loaded, rendered, and hidden; ShowInTaskbar=false.\nDrivers: " + window.Drivers.Items.Count + "\nOutputs: " + window.Outputs.Items.Count + "\nSelected output: " + window.Outputs.SelectedItem);
                         Shutdown(0);
                     }
                     catch (Exception ex) { File.WriteAllText(e.Args[1] + ".txt", ex.ToString()); Shutdown(1); }

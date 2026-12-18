@@ -37,7 +37,7 @@ internal static class StartupProbe
         }
         var client = new AudioHostClient(startupTimeout: TimeSpan.FromSeconds(40));
         var report = new StringBuilder();
-        report.AppendLine($"Input: {settings.Driver} / {settings.InputName}; {settings.SampleRate} Hz; {(settings.Exclusive ? "exclusive" : "shared")} output. Test volume: zero.");
+        report.AppendLine($"Input: {settings.Driver} / {settings.InputName}; {settings.SampleRate} Hz; {(settings.UseExclusiveOutput ? "exclusive" : "shared")} output. Test volume: zero.");
         using (var enumerator = new MMDeviceEnumerator())
         using (var device = enumerator.GetDevice(settings.OutputId)) report.AppendLine("Output: " + device.FriendlyName);
         string last = "";
@@ -68,7 +68,7 @@ internal static class StartupProbe
             report.AppendLine(client.OutputDiagnostics);
             report.AppendLine($"30-second stability: queue mean {totalQueue / 300:0.##} ms, max {maxQueue:0.##} ms; gaps {client.Buffer?.Underruns}, resyncs {client.Buffer?.Overruns}.");
             report.AppendLine($"Final queue target: {client.Buffer?.QueueTargetMs:0.##} ms.");
-            if (!settings.Exclusive)
+            if (!settings.UseExclusiveOutput)
             {
                 using var enumerator = new MMDeviceEnumerator();
                 using var device = enumerator.GetDevice(settings.OutputId);

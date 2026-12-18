@@ -96,6 +96,14 @@ public partial class MainWindow : Window
         Channels.SelectedValue = Math.Clamp(settings.FirstChannel, 0, 31);
     }
     private void Driver_Changed(object sender, SelectionChangedEventArgs e) { if (ready) ResetChannels(); }
+    private void Exclusive_Checked(object sender, RoutedEventArgs e)
+    {
+        if (ready) SwitchWindowsOutput.IsChecked = false;
+    }
+    private void SwitchWindowsOutput_Checked(object sender, RoutedEventArgs e)
+    {
+        if (ready) Exclusive.IsChecked = false;
+    }
     private void Scan_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -132,6 +140,7 @@ public partial class MainWindow : Window
         settings.AutoStart = AutoStart.IsChecked == true;
         settings.CheckForUpdates = AutomaticUpdates.IsChecked == true;
         settings.SwitchWindowsOutput = SwitchWindowsOutput.IsChecked == true;
+        settings.Exclusive = settings.UseExclusiveOutput;
         if (persistSettings) settings.Save();
     }
     public void ToggleRouting() { if (changingRoute || applyingUpdate || exiting) return; if (bridge.Running) StopRouting(); else StartRouting(); }
@@ -237,8 +246,7 @@ public partial class MainWindow : Window
     internal void ShowError(string message)
     {
         StatusLabel.Text = "Needs attention";
-        StatusDetail.Text = "Hover over or click the warning icon for details.";
-        WarningTipText.Text = message;
+        StatusDetail.Text = "Click the warning icon for details.";
         WarningPopupText.Text = message;
         WarningButton.Visibility = Visibility.Visible;
         if (!IsVisible) RoutingError?.Invoke(message);
@@ -247,7 +255,6 @@ public partial class MainWindow : Window
     {
         WarningPopup.IsOpen = false;
         WarningButton.Visibility = Visibility.Collapsed;
-        WarningTipText.Text = "";
         WarningPopupText.Text = "";
     }
     internal void Warning_Click(object sender, RoutedEventArgs e)
@@ -298,7 +305,7 @@ public partial class MainWindow : Window
         try { if (DefaultOutputs != null) await DefaultOutputs.RestoreAsync(); }
         catch (Exception ex)
         {
-            string original = WarningButton.Visibility == Visibility.Visible ? WarningTipText.Text + "\n\n" : "";
+            string original = WarningButton.Visibility == Visibility.Visible ? WarningPopupText.Text + "\n\n" : "";
             ShowError(original + ex.Message);
         }
     }

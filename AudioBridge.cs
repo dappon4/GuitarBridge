@@ -221,7 +221,7 @@ public sealed class AudioBridge : IDisposable
             Volatile.Write(ref stage, "Initializing WASAPI output: " + device.FriendlyName);
             double outputPeriodMs = settings.BufferMs;
             string? compatibilityReason = null;
-            if (!settings.Exclusive)
+            if (!settings.UseExclusiveOutput)
             {
                 LowLatencySharedOutput? fast = null;
                 try
@@ -242,10 +242,10 @@ public sealed class AudioBridge : IDisposable
             }
             if (output == null)
             {
-                var compatible = new WasapiOut(device, settings.Exclusive ? AudioClientShareMode.Exclusive : AudioClientShareMode.Shared, true, settings.BufferMs);
+                var compatible = new WasapiOut(device, settings.UseExclusiveOutput ? AudioClientShareMode.Exclusive : AudioClientShareMode.Shared, true, settings.BufferMs);
                 output = compatible;
                 compatible.Init(Buffer);
-                OutputFormat = settings.Exclusive ? "WASAPI exclusive" : "Shared compatibility output";
+                OutputFormat = settings.UseExclusiveOutput ? "WASAPI exclusive" : "Shared compatibility output";
                 OutputDiagnostics = compatibilityReason ?? "";
             }
             output.PlaybackStopped += OnOutputStopped;

@@ -18,10 +18,17 @@ public sealed class Settings
     public bool AutoStart { get; set; }
     public bool CheckForUpdates { get; set; } = true;
     public bool SwitchWindowsOutput { get; set; } = true;
+    internal bool UseExclusiveOutput => Exclusive && !SwitchWindowsOutput;
     public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GuitarBridge");
     public static Settings Load()
     {
-        try { return JsonSerializer.Deserialize<Settings>(File.ReadAllText(Path.Combine(Folder, "settings.json"))) ?? new(); }
+        try
+        {
+            var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(Path.Combine(Folder, "settings.json"))) ?? new();
+            // Older versions allowed both options. Prefer shared output so Windows audio can play.
+            settings.Exclusive = settings.UseExclusiveOutput;
+            return settings;
+        }
         catch { return new(); }
     }
     public void Save()

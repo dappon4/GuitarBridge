@@ -157,6 +157,10 @@ public static class SelfTests
     {
         var results = new List<string>();
         void Check(bool ok, string name) { if (!ok) throw new Exception("FAIL: " + name); results.Add("PASS: " + name); }
+        var oldSettings = System.Text.Json.JsonSerializer.Deserialize<Settings>("{\"Exclusive\":true,\"SwitchWindowsOutput\":true}")!;
+        Check(!oldSettings.UseExclusiveOutput, "Legacy conflicting settings use shared output to keep PC audio available");
+        oldSettings.SwitchWindowsOutput = false;
+        Check(oldSettings.UseExclusiveOutput, "Exclusive guitar-only output remains available when Windows output switching is off");
         var gainControl = new AudioTelemetry { Gain = 4.5f };
         Check(gainControl.Gain == 4.5f && OutputLevel.Normalize(9) == 5 && OutputLevel.Normalize(float.NaN) == 0,
             "Gain controls allow boost to 500% and reject invalid gain values");

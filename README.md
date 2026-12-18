@@ -20,7 +20,7 @@ Requires Windows 10/11 x64, an installed ASIO input driver, and a working Window
 4. Select your speakers, headphones, or other Windows output. Your saved choice is preserved; on first use, the app selects the Windows default output when available.
 5. Choose a sample rate supported by your interface and turn on routing. Start with a 10 ms output buffer target and, if supported, 128 ASIO samples. Reduce these values if playback remains stable; increase them if audio crackles or drops out.
 
-Shared output is the default, so guitar routing can play alongside YouTube and other Windows apps. Leave Exclusive output off for this behavior. Enabling it reserves the selected output device for guitar routing. If your ASIO driver also opens Windows speaker devices, leave the selected output available to Windows.
+Shared output is the default, so guitar routing can play alongside YouTube and other Windows apps. Enabling **Switch Windows output while routing** selects shared playback automatically. **Exclusive output** is for guitar-only playback and turns off Windows output switching. If your ASIO driver also opens Windows speaker devices, leave the selected output available to Windows.
 
 **Switch Windows output while routing** temporarily makes the selected device the Windows playback default after routing starts successfully. Stopping routing, an audio fault, or Quit restores the previous playback defaults. Turn this checkbox off to leave Windows defaults alone. Communications devices and app-specific output overrides are unchanged. Apps that follow the Windows default can follow this switch; some apps may need playback restarted. If you manually change Windows output during routing, your new selection is preserved. An unavailable original device is reported, and recovery is retried on the next launch. Closing the window to the tray keeps routing and the temporary output active.
 
@@ -28,7 +28,7 @@ Shared output now uses IAudioClient3 when supported, selects a legal engine peri
 
 ## Window and tray controls
 
-The switch position shows routing state. Refresh reloads devices while routing is stopped. Hover over the information icon for setup tips. When attention is needed, hover over the warning icon for the full message or click it to open a details panel.
+The switch position shows routing state. Refresh reloads devices while routing is stopped. Hover over the information icon for brief setup tips. When attention is needed, click the warning icon for the full message.
 
 Output level ranges from 0% to 500%. 100% is unity gain; 500% multiplies the guitar signal amplitude by five (about +14 dB). Boost is most useful for quiet signals. A stereo-linked peak limiter reduces gain when needed to contain boosted peaks, and the meter text shows limiter attenuation while it is active. Boost cannot recover detail already clipped at the source or guarantee five times the perceived loudness. The limiter uses no additional audio buffer. The saved level is preserved when updating.
 
